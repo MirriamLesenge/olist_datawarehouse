@@ -1,0 +1,83 @@
+<?xml version="1.0"?>
+<DTS:ConnectionManager xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:ObjectName="ff_order_reviews"
+  DTS:DTSID="{FAF617DA-30E2-4D86-B432-3FC6A8A9975B}"
+  DTS:CreationName="FLATFILE">
+  <DTS:ObjectData>
+    <DTS:ConnectionManager
+      DTS:Format="Delimited"
+      DTS:LocaleID="7177"
+      DTS:HeaderRowDelimiter="_x000D__x000A_"
+      DTS:ColumnNamesInFirstDataRow="True"
+      DTS:RowDelimiter=""
+      DTS:TextQualifier="_x0022_"
+      DTS:CodePage="1252"
+      DTS:ConnectionString="C:\Users\lesen\Desktop\olist_ssis_dwh\raw data\olist_order_reviews_dataset.csv">
+      <DTS:FlatFileColumns>
+        <DTS:FlatFileColumn
+          DTS:ColumnType="Delimited"
+          DTS:ColumnDelimiter="_x002C_"
+          DTS:MaximumWidth="250"
+          DTS:DataType="130"
+          DTS:TextQualified="True"
+          DTS:ObjectName="&quot;review_id&quot;"
+          DTS:DTSID="{2AE4502D-B4D7-48A2-962E-11C0754BB509}"
+          DTS:CreationName="" />
+        <DTS:FlatFileColumn
+          DTS:ColumnType="Delimited"
+          DTS:ColumnDelimiter="_x002C_"
+          DTS:MaximumWidth="250"
+          DTS:DataType="130"
+          DTS:TextQualified="True"
+          DTS:ObjectName="&quot;order_id&quot;"
+          DTS:DTSID="{BA6C5E5A-ECDA-4370-B117-4830C46A7673}"
+          DTS:CreationName="" />
+        <DTS:FlatFileColumn
+          DTS:ColumnType="Delimited"
+          DTS:ColumnDelimiter="_x002C_"
+          DTS:MaximumWidth="250"
+          DTS:DataType="130"
+          DTS:TextQualified="True"
+          DTS:ObjectName="&quot;review_score&quot;"
+          DTS:DTSID="{6BC36F83-1C45-4F91-B9B9-D6CB1406D824}"
+          DTS:CreationName="" />
+        <DTS:FlatFileColumn
+          DTS:ColumnType="Delimited"
+          DTS:ColumnDelimiter="_x002C_"
+          DTS:MaximumWidth="250"
+          DTS:DataType="130"
+          DTS:TextQualified="True"
+          DTS:ObjectName="&quot;review_comment_title&quot;"
+          DTS:DTSID="{A2CDD6DA-ED47-4288-B105-60D62CB9F78D}"
+          DTS:CreationName="" />
+        <DTS:FlatFileColumn
+          DTS:ColumnType="Delimited"
+          DTS:ColumnDelimiter="_x002C_"
+          DTS:MaximumWidth="400"
+          DTS:DataType="130"
+          DTS:TextQualified="True"
+          DTS:ObjectName="&quot;review_comment_message&quot;"
+          DTS:DTSID="{6FEA8B9C-835E-4170-97C6-38DCD150633C}"
+          DTS:CreationName="" />
+        <DTS:FlatFileColumn
+          DTS:ColumnType="Delimited"
+          DTS:ColumnDelimiter="_x002C_"
+          DTS:MaximumWidth="250"
+          DTS:DataType="130"
+          DTS:TextQualified="True"
+          DTS:ObjectName="&quot;review_creation_date&quot;"
+          DTS:DTSID="{75F1C8B6-DBE5-4F10-BC0C-1BCD43C30FEB}"
+          DTS:CreationName="" />
+        <DTS:FlatFileColumn
+          DTS:ColumnType="Delimited"
+          DTS:ColumnDelimiter="_x000D__x000A_"
+          DTS:MaximumWidth="500"
+          DTS:DataType="130"
+          DTS:TextQualified="True"
+          DTS:ObjectName="&quot;review_answer_timestamp&quot;"
+          DTS:DTSID="{C028D989-07D6-4B61-A1AF-604D7B5423AC}"
+          DTS:CreationName="" />
+      </DTS:FlatFileColumns>
+    </DTS:ConnectionManager>
+  </DTS:ObjectData>
+</DTS:ConnectionManager>

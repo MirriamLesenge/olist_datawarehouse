@@ -1,0 +1,186 @@
+﻿<?xml version="1.0"?>
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:refId="Package"
+  DTS:CreationDate="11/15/2026 2:49:55 AM"
+  DTS:CreationName="Microsoft.Package"
+  DTS:CreatorComputerName="OFENTSE"
+  DTS:CreatorName="OFENTSE\lesen"
+  DTS:DTSID="{C94121A6-4368-4271-AF40-AB71C969012B}"
+  DTS:ExecutableType="Microsoft.Package"
+  DTS:LastModifiedProductVersion="17.0.1016.0"
+  DTS:LocaleID="7177"
+  DTS:ObjectName="04_load_gold_facts dtsx"
+  DTS:PackageType="5"
+  DTS:VersionBuild="17"
+  DTS:VersionGUID="{F500F7D1-B611-40E1-92A2-6859D0C36DB2}">
+  <DTS:Property
+    DTS:Name="PackageFormatVersion">8</DTS:Property>
+  <DTS:Variables />
+  <DTS:Executables>
+    <DTS:Executable
+      DTS:refId="Package\18_Load fact_sales"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Execute SQL Task"
+      DTS:DTSID="{D3D81429-0FCB-47F4-BD84-D5323FBB329A}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="18_Load fact_sales"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2025; © 2025 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{6D42E3BB-910E-41D2-A5F6-34C104388DE8}"
+          SQLTask:SqlStatementSource="&#xA;SET NOCOUNT ON;&#xA;SET XACT_ABORT ON;&#xA;&#xA;BEGIN TRY&#xA;    BEGIN TRANSACTION;&#xA;&#xA;    /* 1. Confirm Unknown members exist */&#xA;&#xA;    IF NOT EXISTS (SELECT 1 FROM gold.dim_customer WHERE customer_key = -1)&#xA;        THROW 50001, 'Unknown customer member is missing.', 1;&#xA;&#xA;    IF NOT EXISTS (SELECT 1 FROM gold.dim_product WHERE product_key = -1)&#xA;        THROW 50002, 'Unknown product member is missing.', 1;&#xA;&#xA;    IF NOT EXISTS (SELECT 1 FROM gold.dim_seller WHERE seller_key = -1)&#xA;        THROW 50003, 'Unknown seller member is missing.', 1;&#xA;&#xA;    IF NOT EXISTS (SELECT 1 FROM gold.dim_order_status WHERE order_status_key = -1)&#xA;        THROW 50004, 'Unknown order status member is missing.', 1;&#xA;&#xA;    IF NOT EXISTS (SELECT 1 FROM gold.dim_date WHERE date_key = -1)&#xA;        THROW 50005, 'Unknown date member is missing.', 1;&#xA;&#xA;    /* 2. Clear previous fact records */&#xA;&#xA;    TRUNCATE TABLE gold.fact_sales;&#xA;&#xA;    /* 3. Load sales */&#xA;&#xA;    INSERT INTO gold.fact_sales&#xA;    (&#xA;        order_id,&#xA;        order_item_id,&#xA;        customer_key,&#xA;        product_key,&#xA;        seller_key,&#xA;        order_status_key,&#xA;        purchase_date_key,&#xA;        approved_date_key,&#xA;        delivered_carrier_date_key,&#xA;        delivered_customer_date_key,&#xA;        estimated_delivery_date_key,&#xA;        price,&#xA;        freight_value,&#xA;        dwh_load_ts,&#xA;        shipping_limit_date&#xA;    )&#xA;    SELECT&#xA;        oi.order_id,&#xA;        oi.order_item_id,&#xA;&#xA;        COALESCE(cv.customer_key, -1),&#xA;        COALESCE(dp.product_key, -1),&#xA;        COALESCE(ds.seller_key, -1),&#xA;        COALESCE(dos.order_status_key, -1),&#xA;&#xA;        COALESCE(d1.date_key, -1),&#xA;        COALESCE(d2.date_key, -1),&#xA;        COALESCE(d3.date_key, -1),&#xA;        COALESCE(d4.date_key, -1),&#xA;        COALESCE(d5.date_key, -1),&#xA;&#xA;        oi.price,&#xA;        oi.freight_value,&#xA;        SYSDATETIME(),&#xA;        oi.shipping_limit_date&#xA;&#xA;    FROM silver.order_items oi&#xA;&#xA;    INNER JOIN silver.orders o&#xA;        ON oi.order_id = o.order_id&#xA;&#xA;    /* Find the source customer business key */&#xA;    OUTER APPLY (&#xA;        SELECT TOP (1)&#xA;            sc.customer_unique_id&#xA;        FROM silver.customers sc&#xA;        WHERE sc.customer_id = o.customer_id&#xA;        ORDER BY sc.customer_unique_id&#xA;    ) cs&#xA;&#xA;    /* Find the correct SCD Type 2 customer version */&#xA;    OUTER APPLY (&#xA;        SELECT TOP (1)&#xA;            dc.customer_key&#xA;        FROM gold.dim_customer dc&#xA;        WHERE dc.customer_unique_id = cs.customer_unique_id&#xA;          AND o.order_purchase_timestamp &gt;= dc.valid_from&#xA;          AND (&#xA;              o.order_purchase_timestamp &lt;= dc.valid_to&#xA;              OR dc.valid_to IS NULL&#xA;          )&#xA;        ORDER BY dc.valid_from DESC&#xA;    ) cv&#xA;&#xA;    LEFT JOIN gold.dim_product dp&#xA;        ON oi.product_id = dp.product_id&#xA;&#xA;    LEFT JOIN gold.dim_seller ds&#xA;        ON oi.seller_id = ds.seller_id&#xA;&#xA;    LEFT JOIN gold.dim_order_status dos&#xA;        ON LTRIM(RTRIM(o.order_status)) = dos.order_status&#xA;&#xA;    /* Purchase date */&#xA;    LEFT JOIN gold.dim_date d1&#xA;        ON CONVERT(date, o.order_purchase_timestamp) = d1.full_date&#xA;&#xA;    /* Approved date */&#xA;    LEFT JOIN gold.dim_date d2&#xA;        ON CONVERT(date, o.order_approved_at) = d2.full_date&#xA;&#xA;    /* Delivered to carrier date */&#xA;    LEFT JOIN gold.dim_date d3&#xA;        ON CONVERT(date, o.order_delivered_carrier_date) = d3.full_date&#xA;&#xA;    /* Delivered to customer date */&#xA;    LEFT JOIN gold.dim_date d4&#xA;        ON CONVERT(date, o.order_delivered_customer_date) = d4.full_date&#xA;&#xA;    /* Estimated delivery date */&#xA;    LEFT JOIN gold.dim_date d5&#xA;        ON CONVERT(date, o.order_estimated_delivery_date) = d5.full_date;&#xA;&#xA;    COMMIT TRANSACTION;&#xA;&#xA;END TRY&#xA;BEGIN CATCH&#xA;&#xA;    IF @@TRANCOUNT &gt; 0&#xA;        ROLLBACK TRANSACTION;&#xA;&#xA;    THROW;&#xA;&#xA;END CATCH;&#xA;" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\19_Load fact_payments"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Execute SQL Task"
+      DTS:DTSID="{28B5E750-480C-478D-BA51-881E4318CDDB}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="19_Load fact_payments"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2025; © 2025 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{6D42E3BB-910E-41D2-A5F6-34C104388DE8}"
+          SQLTask:SqlStatementSource="SET NOCOUNT ON;&#xA;SET XACT_ABORT ON;&#xA;&#xA;BEGIN TRY&#xA;    BEGIN TRANSACTION;&#xA;&#xA;    -- 1. Clear existing fact records&#xA;&#xA;    TRUNCATE TABLE gold.fact_payments;&#xA;&#xA;&#xA;    -- 2. Insert payment records&#xA;&#xA;    INSERT INTO gold.fact_payments (&#xA;        order_id,&#xA;        payment_sequential,&#xA;        customer_key,&#xA;        payment_type_key,&#xA;        purchase_date_key,&#xA;        payment_installments,&#xA;        payment_value,&#xA;        dwh_load_ts&#xA;    )&#xA;    SELECT&#xA;        p.order_id,&#xA;        p.payment_sequential,&#xA;&#xA;        COALESCE(c.customer_key, -1) AS customer_key,&#xA;&#xA;        COALESCE(pt.payment_type_key, -1) AS payment_type_key,&#xA;&#xA;        COALESCE(d.date_key, -1) AS purchase_date_key,&#xA;&#xA;        p.payment_installments,&#xA;        p.payment_value,&#xA;        SYSDATETIME()&#xA;&#xA;    FROM silver.order_payments p&#xA;&#xA;    INNER JOIN silver.orders o&#xA;        ON p.order_id = o.order_id&#xA;&#xA;    OUTER APPLY (&#xA;        SELECT TOP (1)&#xA;            dc.customer_key&#xA;        FROM silver.customers sc&#xA;        INNER JOIN gold.dim_customer dc&#xA;            ON sc.customer_unique_id = dc.customer_unique_id&#xA;        WHERE sc.customer_id = o.customer_id&#xA;          AND dc.valid_from &lt;= o.order_purchase_timestamp&#xA;          AND o.order_purchase_timestamp &lt;= dc.valid_to&#xA;        ORDER BY dc.valid_from DESC&#xA;    ) c&#xA;&#xA;    LEFT JOIN gold.dim_payment_type pt&#xA;        ON LTRIM(RTRIM(p.payment_type)) = pt.payment_type&#xA;&#xA;    LEFT JOIN gold.dim_date d&#xA;        ON CONVERT(date, o.order_purchase_timestamp) = d.full_date;&#xA;&#xA;&#xA;    COMMIT TRANSACTION;&#xA;&#xA;    PRINT 'Fact payments loaded successfully.';&#xA;&#xA;END TRY&#xA;BEGIN CATCH&#xA;&#xA;    IF @@TRANCOUNT &gt; 0&#xA;        ROLLBACK TRANSACTION;&#xA;&#xA;    THROW;&#xA;&#xA;END CATCH;&#xA;&#xA;&#xA;-- 3. Display loading results&#xA;&#xA;SELECT&#xA;    COUNT(*) AS total_payment_rows,&#xA;    SUM(payment_value) AS total_payment_value&#xA;FROM gold.fact_payments;" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\20_gold fact_reviews"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Execute SQL Task"
+      DTS:DTSID="{FB6A2483-F917-4920-9CED-43DE96E44785}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="20_gold fact_reviews"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2025; © 2025 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{6D42E3BB-910E-41D2-A5F6-34C104388DE8}"
+          SQLTask:SqlStatementSource="&#xA;SET NOCOUNT ON;&#xA;SET XACT_ABORT ON;&#xA;&#xA;BEGIN TRY&#xA;    BEGIN TRANSACTION;&#xA;&#xA;    /* 1. Check required Unknown members */&#xA;&#xA;    IF NOT EXISTS (&#xA;        SELECT 1&#xA;        FROM gold.dim_customer&#xA;        WHERE customer_key = -1&#xA;    )&#xA;        THROW 50001, 'Unknown customer member is missing.', 1;&#xA;&#xA;    IF NOT EXISTS (&#xA;        SELECT 1&#xA;        FROM gold.dim_date&#xA;        WHERE date_key = -1&#xA;    )&#xA;        THROW 50002, 'Unknown date member is missing.', 1;&#xA;&#xA;&#xA;    /* 2. Check invalid review business keys */&#xA;&#xA;    IF EXISTS (&#xA;        SELECT 1&#xA;        FROM silver.order_reviews&#xA;        WHERE review_id IS NULL&#xA;           OR order_id IS NULL&#xA;    )&#xA;        THROW 50003, 'Null review_id or order_id found in source.', 1;&#xA;&#xA;&#xA;    /* Check uniqueness using review_id + order_id */&#xA;&#xA;    IF EXISTS (&#xA;        SELECT&#xA;            review_id,&#xA;            order_id&#xA;        FROM silver.order_reviews&#xA;        GROUP BY&#xA;            review_id,&#xA;            order_id&#xA;        HAVING COUNT(*) &gt; 1&#xA;    )&#xA;        THROW 50004,&#xA;        'Duplicate review_id and order_id combination found in source.', 1;&#xA;&#xA;&#xA;    /* 3. Clear existing fact records */&#xA;&#xA;    TRUNCATE TABLE gold.fact_reviews;&#xA;&#xA;&#xA;    /* 4. Load review records */&#xA;&#xA;    INSERT INTO gold.fact_reviews (&#xA;        review_id,&#xA;        order_id,&#xA;        customer_key,&#xA;        review_date_key,&#xA;        answer_date_key,&#xA;        review_score,&#xA;        review_comment_title,&#xA;        review_comment_message,&#xA;        dwh_load_ts&#xA;    )&#xA;    SELECT&#xA;        r.review_id,&#xA;        r.order_id,&#xA;        COALESCE(c.customer_key, -1),&#xA;        COALESCE(rd.date_key, -1),&#xA;        COALESCE(ad.date_key, -1),&#xA;        r.review_score,&#xA;        r.review_comment_title,&#xA;        r.review_comment_message,&#xA;        SYSDATETIME()&#xA;&#xA;    FROM silver.order_reviews r&#xA;&#xA;    LEFT JOIN silver.orders o&#xA;        ON r.order_id = o.order_id&#xA;&#xA;    OUTER APPLY (&#xA;        SELECT TOP (1)&#xA;            dc.customer_key&#xA;        FROM silver.customers sc&#xA;        INNER JOIN gold.dim_customer dc&#xA;            ON sc.customer_unique_id = dc.customer_unique_id&#xA;        WHERE sc.customer_id = o.customer_id&#xA;          AND dc.valid_from &lt;= o.order_purchase_timestamp&#xA;          AND o.order_purchase_timestamp &lt;= dc.valid_to&#xA;        ORDER BY dc.valid_from DESC&#xA;    ) c&#xA;&#xA;    LEFT JOIN gold.dim_date rd&#xA;        ON CONVERT(date, r.review_creation_date) = rd.full_date&#xA;&#xA;    LEFT JOIN gold.dim_date ad&#xA;        ON CONVERT(date, r.review_answer_timestamp) = ad.full_date;&#xA;&#xA;&#xA;    COMMIT TRANSACTION;&#xA;&#xA;    PRINT 'Fact reviews loaded successfully.';&#xA;&#xA;END TRY&#xA;&#xA;BEGIN CATCH&#xA;&#xA;    IF @@TRANCOUNT &gt; 0&#xA;        ROLLBACK TRANSACTION;&#xA;&#xA;    THROW;&#xA;&#xA;END CATCH;&#xA;&#xA;&#xA;/* 5. Display loading results */&#xA;&#xA;SELECT&#xA;    COUNT(*) AS total_review_rows,&#xA;    COUNT(DISTINCT review_id) AS unique_reviews,&#xA;    COUNT(DISTINCT order_id) AS unique_orders,&#xA;    SUM(CASE WHEN customer_key = -1 THEN 1 ELSE 0 END)&#xA;        AS unknown_customers,&#xA;    SUM(CASE WHEN review_date_key = -1 THEN 1 ELSE 0 END)&#xA;        AS unknown_review_dates,&#xA;    SUM(CASE WHEN answer_date_key = -1 THEN 1 ELSE 0 END)&#xA;        AS unknown_answer_dates&#xA;FROM gold.fact_reviews;&#xA;" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+  </DTS:Executables>
+  <DTS:PrecedenceConstraints>
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Constraint 1]"
+      DTS:CreationName=""
+      DTS:DTSID="{E7B5BF8C-15C9-4B56-8E4C-60B226A42F83}"
+      DTS:From="Package\18_Load fact_sales"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Constraint 1"
+      DTS:To="Package\19_Load fact_payments" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Constraint 2]"
+      DTS:CreationName=""
+      DTS:DTSID="{673058AD-FB27-4F33-884C-88772164B98E}"
+      DTS:From="Package\19_Load fact_payments"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Constraint 2"
+      DTS:To="Package\20_gold fact_reviews" />
+  </DTS:PrecedenceConstraints>
+  <DTS:DesignTimeProperties><![CDATA[<?xml version="1.0"?>
+<!--This CDATA section contains the layout information of the package. The section includes information such as (x,y) coordinates, width, and height.-->
+<!--If you manually edit this section and make a mistake, you can delete it. -->
+<!--The package will still be able to load normally but the previous layout information will be lost and the designer will automatically re-arrange the elements on the design surface.-->
+<Objects
+  Version="8">
+  <!--Each node below will contain properties that do not affect runtime behavior.-->
+  <Package
+    design-time-name="Package">
+    <LayoutInfo>
+      <GraphLayout
+        Capacity="8" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml">
+        <NodeLayout
+          Size="168.8,41.6"
+          Id="Package\18_Load fact_sales"
+          TopLeft="30.8333316486746,51.9999996383988" />
+        <NodeLayout
+          Size="188.8,41.6"
+          Id="Package\19_Load fact_payments"
+          TopLeft="389.99997869134,63.2000024588906" />
+        <NodeLayout
+          Size="176,41.6"
+          Id="Package\20_gold fact_reviews"
+          TopLeft="757.499958612026,55.2000005062421" />
+        <EdgeLayout
+          Id="Package.PrecedenceConstraints[Constraint 1]"
+          TopLeft="199.633331648675,72.7999996383988">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="190.366647042665,11.2000028204918"
+              Start="0,0"
+              End="182.866647042665,11.2000028204918">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="91.1833235213327,0" />
+                  <mssgle:CubicBezierSegment
+                    Point1="91.1833235213327,0"
+                    Point2="95.1833235213327,0"
+                    Point3="95.1833235213327,4" />
+                  <mssgle:LineSegment
+                    End="95.1833235213327,7.20000282049179" />
+                  <mssgle:CubicBezierSegment
+                    Point1="95.1833235213327,7.20000282049179"
+                    Point2="95.1833235213327,11.2000028204918"
+                    Point3="99.1833235213327,11.2000028204918" />
+                  <mssgle:LineSegment
+                    End="182.866647042665,11.2000028204918" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+        <EdgeLayout
+          Id="Package.PrecedenceConstraints[Constraint 2]"
+          TopLeft="578.79997869134,84.0000024588906">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="178.699979920687,-8.00000195264852"
+              Start="0,0"
+              End="171.199979920687,-8.00000195264852">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="85.3499899603433,0" />
+                  <mssgle:CubicBezierSegment
+                    Point1="85.3499899603433,0"
+                    Point2="89.3499899603433,0"
+                    Point3="89.3499899603433,-4" />
+                  <mssgle:LineSegment
+                    End="89.3499899603433,-4.00000195264852" />
+                  <mssgle:CubicBezierSegment
+                    Point1="89.3499899603433,-4.00000195264852"
+                    Point2="89.3499899603433,-8.00000195264852"
+                    Point3="93.3499899603433,-8.00000195264852" />
+                  <mssgle:LineSegment
+                    End="171.199979920687,-8.00000195264852" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+      </GraphLayout>
+    </LayoutInfo>
+  </Package>
+</Objects>]]></DTS:DesignTimeProperties>
+</DTS:Executable>

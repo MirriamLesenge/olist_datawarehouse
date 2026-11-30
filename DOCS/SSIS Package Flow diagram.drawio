@@ -1,0 +1,100 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="SSIS Package Flow diagram" id="fkgHSfaNhI6quyuWx_3P">
+    <mxGraphModel dx="1054" dy="564" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="4681" pageHeight="3300" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="y1GNev5M2B85PYN2OGRX-40" edge="1" parent="1" source="y1GNev5M2B85PYN2OGRX-1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="y1GNev5M2B85PYN2OGRX-2" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="y1GNev5M2B85PYN2OGRX-1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;arcSize=14;perimeterSpacing=0;strokeColor=#6B7280;fillColor=#6B7280;" value="&lt;strong&gt;00&lt;/strong&gt;&lt;strong&gt;_&lt;/strong&gt;&lt;strong&gt;master.dtsx ( MASTER)&lt;/strong&gt;&lt;div&gt;&lt;strong&gt;&lt;br&gt;&lt;/strong&gt;&lt;/div&gt;&lt;div&gt;Creates database, schemas and audit structures&lt;strong&gt;&lt;/strong&gt;&lt;/div&gt;&lt;div&gt;Controls execution of packages&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="100" width="360" x="240" y="5" as="geometry" />
+        </mxCell>
+        <mxCell id="y1GNev5M2B85PYN2OGRX-41" edge="1" parent="1" source="y1GNev5M2B85PYN2OGRX-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="y1GNev5M2B85PYN2OGRX-3" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="y1GNev5M2B85PYN2OGRX-2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;arcSize=14;perimeterSpacing=0;strokeColor=#CD7F32;fillColor=#CD7F32;" value="&lt;strong&gt;01&lt;/strong&gt;&lt;strong&gt;_&lt;/strong&gt;&lt;strong&gt;bronze&lt;/strong&gt;&lt;strong&gt;_&lt;/strong&gt;&lt;strong&gt;load.dtsx (&lt;/strong&gt;&lt;strong&gt;BRONZE PACKAGE)&lt;/strong&gt;&lt;div&gt;&lt;strong&gt;&lt;br&gt;&lt;/strong&gt;&lt;/div&gt;&lt;div&gt;Creates Bronze tables, loads 9 CSVs files, creates Silver tables&lt;strong&gt;&lt;/strong&gt;&lt;/div&gt;&lt;div&gt;&lt;strong&gt;&lt;br&gt;&lt;/strong&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="90" width="360" x="240" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="y1GNev5M2B85PYN2OGRX-37" edge="1" parent="1" source="y1GNev5M2B85PYN2OGRX-4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="y1GNev5M2B85PYN2OGRX-5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="y1GNev5M2B85PYN2OGRX-4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;arcSize=14;perimeterSpacing=0;strokeColor=#FFD700;fillColor=#FFD700;" value="&lt;div&gt;&lt;strong&gt;&lt;br&gt;&lt;/strong&gt;&lt;/div&gt;&lt;strong&gt;&lt;div&gt;&lt;strong&gt;&lt;br&gt;&lt;/strong&gt;&lt;/div&gt;&lt;div&gt;&lt;strong&gt;&lt;br&gt;&lt;/strong&gt;&lt;/div&gt;03&lt;/strong&gt;&lt;strong&gt;_&lt;/strong&gt;&lt;strong&gt;gold&lt;/strong&gt;&lt;strong&gt;_&lt;/strong&gt;&lt;strong&gt;dimensions.dtsx (&lt;/strong&gt;&lt;strong&gt;GOLD DIMENSIONS PACKAGE)&lt;/strong&gt;&lt;div&gt;&lt;div&gt;&lt;p&gt;Creates Gold dimension and fact tables&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(#000000, var(--ge-light-color, #ffffff));&quot;&gt;Loads Gold dimension tables&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;&lt;div&gt;&lt;strong&gt;&lt;br&gt;&lt;/strong&gt;&lt;/div&gt;&lt;div&gt;&lt;strong&gt;&lt;br&gt;&lt;/strong&gt;&lt;/div&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="90" width="360" x="240" y="473" as="geometry" />
+        </mxCell>
+        <mxCell id="y1GNev5M2B85PYN2OGRX-15" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="420" y="740" />
+              <mxPoint x="420" y="740" />
+            </Array>
+            <mxPoint x="420" y="720" as="sourcePoint" />
+            <mxPoint x="420" y="810" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="y1GNev5M2B85PYN2OGRX-5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;arcSize=14;perimeterSpacing=0;fillColor=#FFD700;strokeColor=#FFD700;" value="&lt;div&gt;&lt;strong&gt;&lt;br&gt;&lt;/strong&gt;&lt;/div&gt;&lt;strong&gt;&lt;div&gt;&lt;strong&gt;&lt;br&gt;&lt;/strong&gt;&lt;/div&gt;&lt;div&gt;&lt;strong&gt;&lt;br&gt;&lt;/strong&gt;&lt;/div&gt;04_gold_facts.dtsx (&lt;/strong&gt;&lt;strong&gt;GOLD FACTS PACKAGE)&lt;/strong&gt;&lt;div&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(#000000, var(--ge-light-color, #ffffff));&quot;&gt;&lt;br&gt;&lt;/span&gt;&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(#000000, var(--ge-light-color, #ffffff));&quot;&gt;Loads Gold fact tables&lt;/span&gt;&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(#000000, var(--ge-light-color, #ffffff));&quot;&gt;Completes the Gold warehouse loading&lt;/span&gt;&lt;strong&gt;&amp;nbsp;&lt;/strong&gt;&lt;div&gt;&lt;b&gt;&lt;br&gt;&lt;/b&gt;&lt;div&gt;&lt;strong&gt;&lt;br&gt;&lt;/strong&gt;&lt;/div&gt;&lt;div&gt;&lt;strong&gt;&lt;br&gt;&lt;/strong&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="90" width="360" x="240" y="630" as="geometry" />
+        </mxCell>
+        <mxCell id="y1GNev5M2B85PYN2OGRX-33" edge="1" parent="1" source="y1GNev5M2B85PYN2OGRX-48" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;">
+          <mxGeometry relative="1" x="0.2" as="geometry">
+            <mxPoint x="390" y="830" as="sourcePoint" />
+            <mxPoint x="160" y="1020" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="y1GNev5M2B85PYN2OGRX-39" edge="1" parent="1" source="y1GNev5M2B85PYN2OGRX-7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="y1GNev5M2B85PYN2OGRX-12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="y1GNev5M2B85PYN2OGRX-7" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;arcSize=14;perimeterSpacing=0;fillColor=#15803D;strokeColor=#15803D;" value="&lt;p&gt;Pipeline Completed&lt;/p&gt;&lt;p&gt;All Child Packages Executed Successfully&lt;/p&gt;" vertex="1">
+          <mxGeometry height="90" width="280" x="20" y="1030" as="geometry" />
+        </mxCell>
+        <mxCell id="y1GNev5M2B85PYN2OGRX-38" edge="1" parent="1" source="y1GNev5M2B85PYN2OGRX-10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="y1GNev5M2B85PYN2OGRX-12">
+          <mxGeometry relative="1" x="0.0929" as="geometry">
+            <Array as="points">
+              <mxPoint x="680" y="1295" />
+            </Array>
+            <mxPoint x="610" y="1329.9999999999995" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="y1GNev5M2B85PYN2OGRX-10" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;arcSize=14;perimeterSpacing=0;fillColor=#B91C1C;strokeColor=#B91C1C;" value="&lt;p&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(#000000, var(--ge-light-color, #ffffff));&quot;&gt;Log Error / Pipeline Failed&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Capture Execution Errors and Failed Rows&lt;/p&gt;" vertex="1">
+          <mxGeometry height="80" width="280" x="565" y="1040" as="geometry" />
+        </mxCell>
+        <mxCell id="y1GNev5M2B85PYN2OGRX-12" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;arcSize=14;perimeterSpacing=0;strokeColor=#6B7280;fillColor=#6B7280;" value="&lt;h2&gt;&lt;strong&gt;AUDIT &amp;amp; LOGGING&lt;/strong&gt;&lt;/h2&gt;&lt;p&gt;etl.batch_log • etl.load_log • etl.error_rows&lt;/p&gt;" vertex="1">
+          <mxGeometry height="90" width="360" x="240" y="1250" as="geometry" />
+        </mxCell>
+        <mxCell id="y1GNev5M2B85PYN2OGRX-19" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;span style=&quot;color: rgba(0, 0, 0, 0); font-family: monospace; font-size: 1px; text-align: start; white-space: nowrap;&quot;&gt;%3CmxGraphModel%3E%3Croot%3E%3CmxCell%20id%3D%220%22%2F%3E%3CmxCell%20id%3D%221%22%20parent%3D%220%22%2F%3E%3CmxCell%20id%3D%222%22%20edge%3D%221%22%20parent%3D%221%22%20style%3D%22endArrow%3Dclassic%3Bhtml%3D1%3Brounded%3D0%3BdefaultLabelBackgroundColor%3Dpage%3BlabelPadding%3D0%204%3B%22%20value%3D%22%22%3E%3CmxGeometry%20height%3D%2250%22%20relative%3D%221%22%20width%3D%2250%22%20as%3D%22geometry%22%3E%3CmxPoint%20x%3D%221150%22%20y%3D%22650%22%20as%3D%22sourcePoint%22%2F%3E%3CmxPoint%20x%3D%221200%22%20y%3D%22600%22%20as%3D%22targetPoint%22%2F%3E%3C%2FmxGeometry%3E%3C%2FmxCell%3E%3C%2Froot%3E%3C%2FmxGraphModel%3E&lt;/span&gt;" vertex="1">
+          <mxGeometry height="30" width="60" x="500" y="950" as="geometry" />
+        </mxCell>
+        <mxCell id="y1GNev5M2B85PYN2OGRX-42" edge="1" parent="1" source="y1GNev5M2B85PYN2OGRX-3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="y1GNev5M2B85PYN2OGRX-4" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="y1GNev5M2B85PYN2OGRX-3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;arcSize=14;perimeterSpacing=0;fillColor=#C0C0C0;strokeColor=#C0C0C0;" value="&lt;div&gt;&lt;strong&gt;&lt;br&gt;&lt;/strong&gt;&lt;/div&gt;&lt;strong&gt;02&lt;/strong&gt;&lt;strong&gt;_&lt;/strong&gt;&lt;strong&gt;silver&lt;/strong&gt;&lt;strong&gt;_&lt;/strong&gt;&lt;strong&gt;transform.dtsx (&lt;/strong&gt;&lt;strong&gt;SILVER PACKAGE)&lt;/strong&gt;&lt;div&gt;&lt;b&gt;&lt;br&gt;&lt;/b&gt;&lt;/div&gt;&lt;div&gt;Transforms, clean&amp;nbsp; and loads Silver data&lt;b&gt;&lt;br&gt;&lt;/b&gt;&lt;div&gt;&lt;strong&gt;&lt;br&gt;&lt;/strong&gt;&lt;/div&gt;&lt;div&gt;&lt;strong&gt;&lt;br&gt;&lt;/strong&gt;&lt;/div&gt;&lt;div&gt;&lt;strong&gt;&lt;br&gt;&lt;/strong&gt;&lt;/div&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="90" width="360" x="240" y="315" as="geometry" />
+        </mxCell>
+        <mxCell id="y1GNev5M2B85PYN2OGRX-47" edge="1" parent="1" source="y1GNev5M2B85PYN2OGRX-43" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;">
+          <mxGeometry relative="1" x="0.0769" as="geometry">
+            <Array as="points">
+              <mxPoint x="680" y="840" />
+              <mxPoint x="680" y="1020" />
+            </Array>
+            <mxPoint x="680" y="1030" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="y1GNev5M2B85PYN2OGRX-43" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#C0C0C0;strokeColor=#C0C0C0;" value="execution&lt;div&gt;results&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="120" x="360" y="810" as="geometry" />
+        </mxCell>
+        <mxCell id="y1GNev5M2B85PYN2OGRX-49" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fillColor=#B91C1C;strokeColor=#B91C1C;" value="Failure" vertex="1">
+          <mxGeometry height="60" width="100" x="620" y="880" as="geometry" />
+        </mxCell>
+        <mxCell id="y1GNev5M2B85PYN2OGRX-50" edge="1" parent="1" source="y1GNev5M2B85PYN2OGRX-43" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="y1GNev5M2B85PYN2OGRX-48" value="">
+          <mxGeometry relative="1" x="0.2" as="geometry">
+            <mxPoint x="360" y="840" as="sourcePoint" />
+            <mxPoint x="160" y="1020" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="y1GNev5M2B85PYN2OGRX-48" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fillColor=#15803D;strokeColor=#15803D;" value="Sucess" vertex="1">
+          <mxGeometry height="60" width="100" x="110" y="880" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,1086 @@
+<?xml version="1.0"?>
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:refId="Package"
+  DTS:CreationDate="11/12/2026 4:18:31 PM"
+  DTS:CreationName="Microsoft.Package"
+  DTS:CreatorComputerName="OFENTSE"
+  DTS:CreatorName="OFENTSE\lesen"
+  DTS:DTSID="{9AE3BBC7-8828-4EDD-BC97-49FEF63C6965}"
+  DTS:ExecutableType="Microsoft.Package"
+  DTS:LastModifiedProductVersion="17.0.1016.0"
+  DTS:LocaleID="7177"
+  DTS:ObjectName="Create 03_gold_dimensions"
+  DTS:PackageType="5"
+  DTS:VersionBuild="80"
+  DTS:VersionGUID="{FB88B07F-A7C8-4A4C-AC3B-7AF487B0C957}">
+  <DTS:Property
+    DTS:Name="PackageFormatVersion">8</DTS:Property>
+  <DTS:Variables />
+  <DTS:Executables>
+    <DTS:Executable
+      DTS:refId="Package\01_create_dim_date"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Execute SQL Task"
+      DTS:DTSID="{DE45B568-24B7-4ABC-8C16-B7E9153E1E8C}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="01_create_dim_date"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2025; © 2025 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{6D42E3BB-910E-41D2-A5F6-34C104388DE8}"
+          SQLTask:SqlStatementSource="IF NOT EXISTS (&#xA;    SELECT 1&#xA;    FROM INFORMATION_SCHEMA.TABLES&#xA;    WHERE TABLE_SCHEMA = 'gold'&#xA;      AND TABLE_NAME = 'dim_date'&#xA;)&#xA;BEGIN&#xA;    CREATE TABLE gold.dim_date&#xA;    (&#xA;        date_key INT IDENTITY(1,1) NOT NULL,&#xA;        full_date DATE NOT NULL,&#xA;        calendar_year INT,&#xA;        calendar_quarter INT,&#xA;        month_number INT,&#xA;        month_name NVARCHAR(20),&#xA;        day_number INT,&#xA;        day_name NVARCHAR(20),&#xA;&#xA;        CONSTRAINT PK_dim_date PRIMARY KEY (date_key),&#xA;        CONSTRAINT UQ_dim_date_full_date UNIQUE (full_date)&#xA;    );&#xA;END;" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\02_create_dim_geography"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Execute SQL Task"
+      DTS:DTSID="{2C27D6A5-D0F1-43A8-B907-146565525AE6}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="02_create_dim_geography"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2025; © 2025 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{6D42E3BB-910E-41D2-A5F6-34C104388DE8}"
+          SQLTask:SqlStatementSource="IF NOT EXISTS (&#xA;    SELECT 1&#xA;    FROM INFORMATION_SCHEMA.TABLES&#xA;    WHERE TABLE_SCHEMA = 'gold'&#xA;      AND TABLE_NAME = 'dim_geography'&#xA;)&#xA;BEGIN&#xA;    CREATE TABLE gold.dim_geography&#xA;    (&#xA;        geography_key INT IDENTITY(1,1) NOT NULL,&#xA;        zip_code_prefix NVARCHAR(5) NOT NULL,&#xA;        city NVARCHAR(100),&#xA;        state NVARCHAR(2),&#xA;        latitude DECIMAL(18,8),&#xA;        longitude DECIMAL(18,8),&#xA;&#xA;        CONSTRAINT PK_dim_geography&#xA;            PRIMARY KEY (geography_key)&#xA;    );&#xA;END;" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\03_create_dim_customer"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Execute SQL Task"
+      DTS:DTSID="{DF03C304-A943-488C-AEB3-C8646772163A}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="03_create_dim_customer"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2025; © 2025 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{6D42E3BB-910E-41D2-A5F6-34C104388DE8}"
+          SQLTask:SqlStatementSource="IF NOT EXISTS (&#xA;    SELECT 1&#xA;    FROM INFORMATION_SCHEMA.TABLES&#xA;    WHERE TABLE_SCHEMA = 'gold'&#xA;      AND TABLE_NAME = 'dim_customer'&#xA;)&#xA;BEGIN&#xA;    CREATE TABLE gold.dim_customer&#xA;    (&#xA;        customer_key INT IDENTITY(1,1) NOT NULL,&#xA;        customer_unique_id NVARCHAR(100) NOT NULL,&#xA;        customer_id NVARCHAR(100),&#xA;        geography_key INT NOT NULL,&#xA;        customer_city NVARCHAR(100),&#xA;        customer_state NVARCHAR(2),&#xA;        valid_from DATETIME2 NOT NULL,&#xA;        valid_to DATETIME2 NULL,&#xA;        is_current BIT NOT NULL,&#xA;&#xA;        CONSTRAINT PK_dim_customer&#xA;            PRIMARY KEY (customer_key)&#xA;    );&#xA;&#xA;    CREATE INDEX IX_dim_customer_unique_id&#xA;        ON gold.dim_customer (customer_unique_id);&#xA;END;" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\04_create_dim_product"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Execute SQL Task"
+      DTS:DTSID="{0CF015E4-DA0D-4ECE-8A6F-3D9573861E03}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="04_create_dim_product"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2025; © 2025 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{6D42E3BB-910E-41D2-A5F6-34C104388DE8}"
+          SQLTask:SqlStatementSource="&#xA;IF NOT EXISTS&#xA;(&#xA;    SELECT 1&#xA;    FROM INFORMATION_SCHEMA.TABLES&#xA;    WHERE TABLE_SCHEMA = 'gold'&#xA;      AND TABLE_NAME = 'dim_product'&#xA;)&#xA;BEGIN&#xA;    CREATE TABLE gold.dim_product&#xA;    (&#xA;        product_key INT IDENTITY(1,1) NOT NULL,&#xA;        product_id NVARCHAR(100) NOT NULL,&#xA;        product_category_name NVARCHAR(100),&#xA;        product_category_name_english NVARCHAR(100),&#xA;        product_name_length INT,&#xA;        product_description_length INT,&#xA;        product_photos_qty INT,&#xA;        product_weight_g INT,&#xA;        product_length_cm INT,&#xA;        product_height_cm INT,&#xA;        product_width_cm INT,&#xA;&#xA;        CONSTRAINT PK_dim_product&#xA;            PRIMARY KEY (product_key)&#xA;    );&#xA;END;&#xA;&#xA;&#xA;/* Insert Unknown Product Member */&#xA;&#xA;IF NOT EXISTS&#xA;(&#xA;    SELECT 1&#xA;    FROM gold.dim_product&#xA;    WHERE product_key = -1&#xA;)&#xA;BEGIN&#xA;    SET IDENTITY_INSERT gold.dim_product ON;&#xA;&#xA;    INSERT INTO gold.dim_product&#xA;    (&#xA;        product_key,&#xA;        product_id,&#xA;        product_category_name,&#xA;        product_category_name_english,&#xA;        product_name_length,&#xA;        product_description_length,&#xA;        product_photos_qty,&#xA;        product_weight_g,&#xA;        product_length_cm,&#xA;        product_height_cm,&#xA;        product_width_cm&#xA;    )&#xA;    VALUES&#xA;    (&#xA;        -1,&#xA;        'UNKNOWN',&#xA;        'Unknown',&#xA;        'Unknown',&#xA;        NULL,&#xA;        NULL,&#xA;        NULL,&#xA;        NULL,&#xA;        NULL,&#xA;        NULL,&#xA;        NULL&#xA;    );&#xA;&#xA;    SET IDENTITY_INSERT gold.dim_product OFF;&#xA;END;&#xA;" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\05_create_dim_seller"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Execute SQL Task"
+      DTS:DTSID="{4383967D-51D3-46D0-B21C-35FD64BDCACA}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="05_create_dim_seller"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2025; © 2025 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{6D42E3BB-910E-41D2-A5F6-34C104388DE8}"
+          SQLTask:SqlStatementSource="IF NOT EXISTS (&#xA;    SELECT 1&#xA;    FROM INFORMATION_SCHEMA.TABLES&#xA;    WHERE TABLE_SCHEMA = 'gold'&#xA;      AND TABLE_NAME = 'dim_seller'&#xA;)&#xA;BEGIN&#xA;    CREATE TABLE gold.dim_seller&#xA;    (&#xA;        seller_key INT IDENTITY(1,1) NOT NULL,&#xA;        seller_id NVARCHAR(100) NOT NULL,&#xA;        geography_key INT NOT NULL,&#xA;        seller_zip_code_prefix NVARCHAR(5),&#xA;        seller_city NVARCHAR(100),&#xA;        seller_state NVARCHAR(2),&#xA;&#xA;        CONSTRAINT PK_dim_seller&#xA;            PRIMARY KEY (seller_key)&#xA;    );&#xA;END;" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\06_create_dim_order_status"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Execute SQL Task"
+      DTS:DTSID="{792F157B-5930-4324-8413-8E7A870DC3AC}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="06_create_dim_order_status"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2025; © 2025 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{6D42E3BB-910E-41D2-A5F6-34C104388DE8}"
+          SQLTask:SqlStatementSource="IF NOT EXISTS (&#xA;    SELECT 1&#xA;    FROM INFORMATION_SCHEMA.TABLES&#xA;    WHERE TABLE_SCHEMA = 'gold'&#xA;      AND TABLE_NAME = 'dim_order_status'&#xA;)&#xA;BEGIN&#xA;    CREATE TABLE gold.dim_order_status&#xA;    (&#xA;        order_status_key INT IDENTITY(1,1) NOT NULL,&#xA;        order_status NVARCHAR(50) NOT NULL,&#xA;&#xA;        CONSTRAINT PK_dim_order_status&#xA;            PRIMARY KEY (order_status_key)&#xA;    );&#xA;END;" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\07_create_dim_payment_type"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Execute SQL Task"
+      DTS:DTSID="{EABA737C-A3DD-4E7B-ACE0-2ABD42FA3A29}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="07_create_dim_payment_type"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2025; © 2025 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{6D42E3BB-910E-41D2-A5F6-34C104388DE8}"
+          SQLTask:SqlStatementSource="IF NOT EXISTS (&#xA;    SELECT 1&#xA;    FROM INFORMATION_SCHEMA.TABLES&#xA;    WHERE TABLE_SCHEMA = 'gold'&#xA;      AND TABLE_NAME = 'dim_payment_type'&#xA;)&#xA;BEGIN&#xA;    CREATE TABLE gold.dim_payment_type&#xA;    (&#xA;        payment_type_key INT IDENTITY(1,1) NOT NULL,&#xA;        payment_type NVARCHAR(50) NOT NULL,&#xA;&#xA;        CONSTRAINT PK_dim_payment_type&#xA;            PRIMARY KEY (payment_type_key)&#xA;    );&#xA;END;" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\Alter_Fact_Sales_Add_Shipping_Date"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Execute SQL Task"
+      DTS:DTSID="{81826D13-7EBE-404C-98D6-7A8D81C0C452}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Alter_Fact_Sales_Add_Shipping_Date"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2025; © 2025 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{6D42E3BB-910E-41D2-A5F6-34C104388DE8}"
+          SQLTask:SqlStatementSource="IF NOT EXISTS (&#xA;    SELECT 1&#xA;    FROM INFORMATION_SCHEMA.COLUMNS&#xA;    WHERE TABLE_SCHEMA = 'gold'&#xA;      AND TABLE_NAME = 'fact_sales'&#xA;      AND COLUMN_NAME = 'shipping_limit_date'&#xA;)&#xA;BEGIN&#xA;    ALTER TABLE gold.fact_sales&#xA;    ADD shipping_limit_date DATETIME2;&#xA;END;" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\Create_Fact_Payments"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Execute SQL Task"
+      DTS:DTSID="{E2D962C2-97EA-4595-AFDD-B216600B4EE0}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Create_Fact_Payments"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2025; © 2025 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{6D42E3BB-910E-41D2-A5F6-34C104388DE8}"
+          SQLTask:SqlStatementSource="&#xA;IF NOT EXISTS (&#xA;    SELECT 1&#xA;    FROM INFORMATION_SCHEMA.TABLES&#xA;    WHERE TABLE_SCHEMA = 'gold'&#xA;      AND TABLE_NAME = 'fact_payments'&#xA;)&#xA;BEGIN&#xA;    CREATE TABLE gold.fact_payments&#xA;    (&#xA;        payment_key BIGINT IDENTITY(1,1) PRIMARY KEY,&#xA;        order_id NVARCHAR(50) NOT NULL,&#xA;        payment_sequential INT,&#xA;&#xA;        customer_key INT,&#xA;        payment_type_key INT,&#xA;        purchase_date_key INT,&#xA;&#xA;        payment_installments INT,&#xA;        payment_value DECIMAL(18,2),&#xA;&#xA;        dwh_load_ts DATETIME2 DEFAULT SYSDATETIME()&#xA;    );&#xA;END;&#xA;" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\Create_Fact_Reviews"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Execute SQL Task"
+      DTS:DTSID="{980D44D0-370D-4EDC-89C0-E76EAD694024}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Create_Fact_Reviews"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2025; © 2025 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{6D42E3BB-910E-41D2-A5F6-34C104388DE8}"
+          SQLTask:SqlStatementSource="&#xA;IF NOT EXISTS (&#xA;    SELECT 1&#xA;    FROM INFORMATION_SCHEMA.TABLES&#xA;    WHERE TABLE_SCHEMA = 'gold'&#xA;      AND TABLE_NAME = 'fact_reviews'&#xA;)&#xA;BEGIN&#xA;    CREATE TABLE gold.fact_reviews&#xA;    (&#xA;        review_key BIGINT IDENTITY(1,1) PRIMARY KEY,&#xA;        review_id NVARCHAR(50),&#xA;        order_id NVARCHAR(50) NOT NULL,&#xA;&#xA;        customer_key INT,&#xA;        review_date_key INT,&#xA;        answer_date_key INT,&#xA;&#xA;        review_score INT,&#xA;        review_comment_title NVARCHAR(500),&#xA;        review_comment_message NVARCHAR(MAX),&#xA;&#xA;        dwh_load_ts DATETIME2 DEFAULT SYSDATETIME()&#xA;    );&#xA;END;&#xA;" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\Create_Fact_Sales"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Execute SQL Task"
+      DTS:DTSID="{8B27F7C5-3D58-4A4B-989E-00268F338208}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Create_Fact_Sales"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2025; © 2025 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{6D42E3BB-910E-41D2-A5F6-34C104388DE8}"
+          SQLTask:SqlStatementSource="&#xA;IF NOT EXISTS (&#xA;    SELECT 1&#xA;    FROM INFORMATION_SCHEMA.TABLES&#xA;    WHERE TABLE_SCHEMA = 'gold'&#xA;      AND TABLE_NAME = 'fact_sales'&#xA;)&#xA;BEGIN&#xA;    CREATE TABLE gold.fact_sales&#xA;    (&#xA;        sales_key BIGINT IDENTITY(1,1) PRIMARY KEY,&#xA;        order_id NVARCHAR(50) NOT NULL,&#xA;        order_item_id INT NOT NULL,&#xA;&#xA;        customer_key INT,&#xA;        product_key INT,&#xA;        seller_key INT,&#xA;        order_status_key INT,&#xA;&#xA;        purchase_date_key INT,&#xA;        approved_date_key INT,&#xA;        delivered_carrier_date_key INT,&#xA;        delivered_customer_date_key INT,&#xA;        estimated_delivery_date_key INT,&#xA;&#xA;        price DECIMAL(18,2),&#xA;        freight_value DECIMAL(18,2),&#xA;&#xA;        dwh_load_ts DATETIME2 DEFAULT SYSDATETIME()&#xA;    );&#xA;END;&#xA;" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\dim_customer"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Execute SQL Task"
+      DTS:DTSID="{71B5817C-EA9F-408F-B947-FBA5E1BD670A}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="dim_customer"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2025; © 2025 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{6D42E3BB-910E-41D2-A5F6-34C104388DE8}"
+          SQLTask:SqlStatementSource="&#xA;SET NOCOUNT ON;&#xA;SET XACT_ABORT ON;&#xA;&#xA;BEGIN TRY&#xA;    BEGIN TRANSACTION;&#xA;&#xA;    /* 1. Facts must be empty before correcting the dimension */&#xA;    IF EXISTS (SELECT 1 FROM gold.fact_sales)&#xA;       OR EXISTS (SELECT 1 FROM gold.fact_payments)&#xA;       OR EXISTS (SELECT 1 FROM gold.fact_reviews)&#xA;        THROW 50001, 'Gold fact tables must be empty before loading dim_customer.', 1;&#xA;&#xA;    /* 2. Ensure the Unknown geography member exists */&#xA;    IF NOT EXISTS (&#xA;        SELECT 1&#xA;        FROM gold.dim_geography&#xA;        WHERE geography_key = -1&#xA;    )&#xA;    BEGIN&#xA;        IF COLUMNPROPERTY(&#xA;            OBJECT_ID(N'gold.dim_geography'),&#xA;            'geography_key',&#xA;            'IsIdentity'&#xA;        ) = 1&#xA;        BEGIN&#xA;            SET IDENTITY_INSERT gold.dim_geography ON;&#xA;&#xA;            INSERT INTO gold.dim_geography&#xA;                (geography_key, zip_code_prefix, city, state, latitude, longitude)&#xA;            VALUES&#xA;                (-1, '-1', 'UNKNOWN', 'XX', 0, 0);&#xA;&#xA;            SET IDENTITY_INSERT gold.dim_geography OFF;&#xA;        END&#xA;        ELSE&#xA;        BEGIN&#xA;            INSERT INTO gold.dim_geography&#xA;                (geography_key, zip_code_prefix, city, state, latitude, longitude)&#xA;            VALUES&#xA;                (-1, '-1', 'UNKNOWN', 'XX', 0, 0);&#xA;        END&#xA;    END;&#xA;&#xA;    /* 3. Build one source record per customer location */&#xA;    SELECT&#xA;        c.customer_unique_id,&#xA;        MIN(c.customer_id) AS customer_id,&#xA;        COALESCE(g.geography_key, -1) AS geography_key,&#xA;        UPPER(LTRIM(RTRIM(c.customer_city))) AS customer_city,&#xA;        UPPER(LTRIM(RTRIM(c.customer_state))) AS customer_state,&#xA;        MIN(o.order_purchase_timestamp) AS valid_from&#xA;    INTO #CustomerHistory&#xA;    FROM silver.customers c&#xA;    INNER JOIN silver.orders o&#xA;        ON c.customer_id = o.customer_id&#xA;    LEFT JOIN gold.dim_geography g&#xA;        ON g.zip_code_prefix =&#xA;           LTRIM(RTRIM(c.customer_zip_code_prefix))&#xA;    WHERE c.customer_unique_id IS NOT NULL&#xA;      AND o.order_purchase_timestamp IS NOT NULL&#xA;    GROUP BY&#xA;        c.customer_unique_id,&#xA;        LTRIM(RTRIM(c.customer_zip_code_prefix)),&#xA;        UPPER(LTRIM(RTRIM(c.customer_city))),&#xA;        UPPER(LTRIM(RTRIM(c.customer_state))),&#xA;        COALESCE(g.geography_key, -1);&#xA;&#xA;    IF NOT EXISTS (SELECT 1 FROM #CustomerHistory)&#xA;        THROW 50002, 'No customer history was found in Silver.', 1;&#xA;&#xA;    /* 4. Prevent ambiguous location changes at the same timestamp */&#xA;    IF EXISTS (&#xA;        SELECT customer_unique_id, valid_from&#xA;        FROM #CustomerHistory&#xA;        GROUP BY customer_unique_id, valid_from&#xA;        HAVING COUNT(*) &gt; 1&#xA;    )&#xA;        THROW 50003, 'A customer has multiple locations with the same valid_from timestamp.', 1;&#xA;&#xA;    /* 5. Calculate SCD Type 2 validity periods */&#xA;    SELECT&#xA;        customer_unique_id,&#xA;        customer_id,&#xA;        geography_key,&#xA;        customer_city,&#xA;        customer_state,&#xA;        valid_from,&#xA;        LEAD(valid_from) OVER (&#xA;            PARTITION BY customer_unique_id&#xA;            ORDER BY valid_from&#xA;        ) AS next_valid_from&#xA;    INTO #CustomerVersions&#xA;    FROM #CustomerHistory;&#xA;&#xA;    ALTER TABLE #CustomerVersions&#xA;        ADD valid_to DATETIME2(7) NULL,&#xA;            is_current BIT NULL;&#xA;&#xA;    UPDATE #CustomerVersions&#xA;    SET&#xA;        valid_to = CASE&#xA;            WHEN next_valid_from IS NULL&#xA;                THEN CONVERT(DATETIME2(7), '9999-12-31 23:59:59.9999999')&#xA;            ELSE DATEADD(NANOSECOND, -100, next_valid_from)&#xA;        END,&#xA;        is_current = CASE&#xA;            WHEN next_valid_from IS NULL THEN 1&#xA;            ELSE 0&#xA;        END;&#xA;&#xA;    /* 6. Match existing surrogate keys to customer locations */&#xA;    ;WITH ExistingKeys AS (&#xA;        SELECT&#xA;            customer_key,&#xA;            customer_unique_id,&#xA;            geography_key,&#xA;            customer_city,&#xA;            customer_state,&#xA;            ROW_NUMBER() OVER (&#xA;                PARTITION BY&#xA;                    customer_unique_id,&#xA;                    geography_key,&#xA;                    customer_city,&#xA;                    customer_state&#xA;                ORDER BY customer_key&#xA;            ) AS rn&#xA;        FROM gold.dim_customer&#xA;        WHERE customer_key &lt;&gt; -1&#xA;          AND customer_unique_id &lt;&gt; 'UNKNOWN'&#xA;    )&#xA;    SELECT&#xA;        v.customer_unique_id,&#xA;        v.customer_id,&#xA;        v.geography_key,&#xA;        v.customer_city,&#xA;        v.customer_state,&#xA;        v.valid_from,&#xA;        v.valid_to,&#xA;        v.is_current,&#xA;        e.customer_key&#xA;    INTO #CustomerKeyMap&#xA;    FROM #CustomerVersions v&#xA;    LEFT JOIN ExistingKeys e&#xA;        ON e.customer_unique_id = v.customer_unique_id&#xA;       AND e.geography_key = v.geography_key&#xA;       AND ISNULL(e.customer_city, '') = ISNULL(v.customer_city, '')&#xA;       AND ISNULL(e.customer_state, '') = ISNULL(v.customer_state, '')&#xA;       AND e.rn = 1;&#xA;&#xA;    /* 7. Update matching existing records */&#xA;    UPDATE d&#xA;    SET&#xA;        d.customer_id = m.customer_id,&#xA;        d.geography_key = m.geography_key,&#xA;        d.customer_city = m.customer_city,&#xA;        d.customer_state = m.customer_state,&#xA;        d.valid_from = m.valid_from,&#xA;        d.valid_to = m.valid_to,&#xA;        d.is_current = m.is_current&#xA;    FROM gold.dim_customer d&#xA;    INNER JOIN #CustomerKeyMap m&#xA;        ON d.customer_key = m.customer_key&#xA;    WHERE m.customer_key IS NOT NULL;&#xA;&#xA;    /* 8. Remove obsolete and duplicate customer records */&#xA;    DELETE d&#xA;    FROM gold.dim_customer d&#xA;    WHERE d.customer_key &lt;&gt; -1&#xA;      AND d.customer_unique_id &lt;&gt; 'UNKNOWN'&#xA;      AND NOT EXISTS (&#xA;          SELECT 1&#xA;          FROM #CustomerKeyMap m&#xA;          WHERE m.customer_key = d.customer_key&#xA;      );&#xA;&#xA;    /* 9. Insert customer locations without an existing key */&#xA;    INSERT INTO gold.dim_customer (&#xA;        customer_unique_id,&#xA;        customer_id,&#xA;        geography_key,&#xA;        customer_city,&#xA;        customer_state,&#xA;        valid_from,&#xA;        valid_to,&#xA;        is_current&#xA;    )&#xA;    SELECT&#xA;        customer_unique_id,&#xA;        customer_id,&#xA;        geography_key,&#xA;        customer_city,&#xA;        customer_state,&#xA;        valid_from,&#xA;        valid_to,&#xA;        is_current&#xA;    FROM #CustomerKeyMap&#xA;    WHERE customer_key IS NULL;&#xA;&#xA;    /* 10. Ensure the Unknown customer member exists */&#xA;    IF NOT EXISTS (&#xA;        SELECT 1&#xA;        FROM gold.dim_customer&#xA;        WHERE customer_key = -1&#xA;    )&#xA;    BEGIN&#xA;        SET IDENTITY_INSERT gold.dim_customer ON;&#xA;&#xA;        INSERT INTO gold.dim_customer (&#xA;            customer_key,&#xA;            customer_unique_id,&#xA;            customer_id,&#xA;            geography_key,&#xA;            customer_city,&#xA;            customer_state,&#xA;            valid_from,&#xA;            valid_to,&#xA;            is_current&#xA;        )&#xA;        VALUES (&#xA;            -1,&#xA;            'UNKNOWN',&#xA;            NULL,&#xA;            -1,&#xA;            'UNKNOWN',&#xA;            'XX',&#xA;            '1900-01-01',&#xA;            '9999-12-31 23:59:59.9999999',&#xA;            1&#xA;        );&#xA;&#xA;        SET IDENTITY_INSERT gold.dim_customer OFF;&#xA;    END;&#xA;&#xA;    COMMIT TRANSACTION;&#xA;END TRY&#xA;BEGIN CATCH&#xA;    BEGIN TRY&#xA;        SET IDENTITY_INSERT gold.dim_customer OFF;&#xA;    END TRY&#xA;    BEGIN CATCH&#xA;    END CATCH;&#xA;&#xA;    BEGIN TRY&#xA;        SET IDENTITY_INSERT gold.dim_geography OFF;&#xA;    END TRY&#xA;    BEGIN CATCH&#xA;    END CATCH;&#xA;&#xA;    IF @@TRANCOUNT &gt; 0&#xA;        ROLLBACK TRANSACTION;&#xA;&#xA;    THROW;&#xA;END CATCH;&#xA;" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\dim_order_status"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Execute SQL Task"
+      DTS:DTSID="{B999D443-7707-4475-8195-6641973176DA}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="dim_order_status"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2025; © 2025 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{6D42E3BB-910E-41D2-A5F6-34C104388DE8}"
+          SQLTask:SqlStatementSource="SET NOCOUNT ON;&#xA;SET XACT_ABORT ON;&#xA;&#xA;BEGIN TRY&#xA;    BEGIN TRANSACTION;&#xA;&#xA;    -- 1. Load order statuses&#xA;&#xA;    MERGE gold.dim_order_status AS target&#xA;    USING (&#xA;        SELECT DISTINCT&#xA;            LTRIM(RTRIM(order_status)) AS order_status&#xA;        FROM silver.orders&#xA;        WHERE order_status IS NOT NULL&#xA;          AND LTRIM(RTRIM(order_status)) &lt;&gt; ''&#xA;    ) AS source&#xA;    ON target.order_status = source.order_status&#xA;&#xA;    WHEN NOT MATCHED BY TARGET THEN&#xA;        INSERT (order_status)&#xA;        VALUES (source.order_status);&#xA;&#xA;    -- 2. Insert Unknown order status if missing&#xA;&#xA;    IF NOT EXISTS (&#xA;        SELECT 1&#xA;        FROM gold.dim_order_status&#xA;        WHERE order_status_key = -1&#xA;    )&#xA;    BEGIN&#xA;        SET IDENTITY_INSERT gold.dim_order_status ON;&#xA;&#xA;        INSERT INTO gold.dim_order_status (&#xA;            order_status_key,&#xA;            order_status&#xA;        )&#xA;        VALUES (&#xA;            -1,&#xA;            'UNKNOWN'&#xA;        );&#xA;&#xA;        SET IDENTITY_INSERT gold.dim_order_status OFF;&#xA;    END;&#xA;&#xA;    COMMIT TRANSACTION;&#xA;&#xA;END TRY&#xA;BEGIN CATCH&#xA;&#xA;    IF @@TRANCOUNT &gt; 0&#xA;        ROLLBACK TRANSACTION;&#xA;&#xA;    BEGIN TRY&#xA;        SET IDENTITY_INSERT gold.dim_order_status OFF;&#xA;    END TRY&#xA;    BEGIN CATCH&#xA;        -- Cleanup only&#xA;    END CATCH;&#xA;&#xA;    THROW;&#xA;&#xA;END CATCH;" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\dim_product"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Execute SQL Task"
+      DTS:DTSID="{9EC63E07-02BD-42AC-9C65-C5BD3A2BD8BB}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="dim_product"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2025; © 2025 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{6D42E3BB-910E-41D2-A5F6-34C104388DE8}"
+          SQLTask:SqlStatementSource="&#xA;SET NOCOUNT ON;&#xA;SET XACT_ABORT ON;&#xA;&#xA;BEGIN TRY&#xA;    BEGIN TRANSACTION;&#xA;&#xA;    /* 1. Prepare product source */&#xA;&#xA;    IF OBJECT_ID('tempdb..#ProductSource') IS NOT NULL&#xA;        DROP TABLE #ProductSource;&#xA;&#xA;    SELECT&#xA;        p.product_id,&#xA;        p.product_category_name,&#xA;        ct.product_category_name_english,&#xA;        p.product_name_length,&#xA;        p.product_description_length,&#xA;        p.product_photos_qty,&#xA;        p.product_weight_g,&#xA;        p.product_length_cm,&#xA;        p.product_height_cm,&#xA;        p.product_width_cm&#xA;    INTO #ProductSource&#xA;    FROM silver.products p&#xA;    LEFT JOIN silver.category_translation ct&#xA;        ON p.product_category_name = ct.product_category_name&#xA;    WHERE p.product_id IS NOT NULL;&#xA;&#xA;    /* 2. Validate source */&#xA;&#xA;    IF NOT EXISTS (SELECT 1 FROM #ProductSource)&#xA;        THROW 50001, 'No products found in Silver.', 1;&#xA;&#xA;    IF EXISTS (&#xA;        SELECT product_id&#xA;        FROM #ProductSource&#xA;        GROUP BY product_id&#xA;        HAVING COUNT(*) &gt; 1&#xA;    )&#xA;        THROW 50002, 'Duplicate product_id found in source.', 1;&#xA;&#xA;    /* 3. Validate target table */&#xA;&#xA;    IF OBJECT_ID('gold.dim_product', 'U') IS NULL&#xA;        THROW 50003, 'Gold dim_product table does not exist.', 1;&#xA;&#xA;    /* 4. Update existing products */&#xA;&#xA;    UPDATE target&#xA;    SET&#xA;        target.product_category_name =&#xA;            source.product_category_name,&#xA;        target.product_category_name_english =&#xA;            source.product_category_name_english,&#xA;        target.product_name_length =&#xA;            source.product_name_length,&#xA;        target.product_description_length =&#xA;            source.product_description_length,&#xA;        target.product_photos_qty =&#xA;            source.product_photos_qty,&#xA;        target.product_weight_g =&#xA;            source.product_weight_g,&#xA;        target.product_length_cm =&#xA;            source.product_length_cm,&#xA;        target.product_height_cm =&#xA;            source.product_height_cm,&#xA;        target.product_width_cm =&#xA;            source.product_width_cm&#xA;    FROM gold.dim_product target&#xA;    INNER JOIN #ProductSource source&#xA;        ON target.product_id = source.product_id;&#xA;&#xA;    /* 5. Insert new products */&#xA;&#xA;    INSERT INTO gold.dim_product&#xA;    (&#xA;        product_id,&#xA;        product_category_name,&#xA;        product_category_name_english,&#xA;        product_name_length,&#xA;        product_description_length,&#xA;        product_photos_qty,&#xA;        product_weight_g,&#xA;        product_length_cm,&#xA;        product_height_cm,&#xA;        product_width_cm&#xA;    )&#xA;    SELECT&#xA;        source.product_id,&#xA;        source.product_category_name,&#xA;        source.product_category_name_english,&#xA;        source.product_name_length,&#xA;        source.product_description_length,&#xA;        source.product_photos_qty,&#xA;        source.product_weight_g,&#xA;        source.product_length_cm,&#xA;        source.product_height_cm,&#xA;        source.product_width_cm&#xA;    FROM #ProductSource source&#xA;    WHERE NOT EXISTS (&#xA;        SELECT 1&#xA;        FROM gold.dim_product target&#xA;        WHERE target.product_id = source.product_id&#xA;    );&#xA;&#xA;    COMMIT TRANSACTION;&#xA;&#xA;END TRY&#xA;BEGIN CATCH&#xA;&#xA;    IF @@TRANCOUNT &gt; 0&#xA;        ROLLBACK TRANSACTION;&#xA;&#xA;    THROW;&#xA;&#xA;END CATCH;&#xA;" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\Ensure Unknown Date"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Execute SQL Task"
+      DTS:DTSID="{0DAB66A7-7DFA-4C7F-9612-A389229123A7}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Ensure Unknown Date"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2025; © 2025 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{6D42E3BB-910E-41D2-A5F6-34C104388DE8}"
+          SQLTask:SqlStatementSource="IF NOT EXISTS&#xA;(&#xA;    SELECT 1&#xA;    FROM gold.dim_date&#xA;    WHERE date_key = -1&#xA;)&#xA;BEGIN&#xA;    SET IDENTITY_INSERT gold.dim_date ON;&#xA;&#xA;    INSERT INTO gold.dim_date&#xA;    (&#xA;        date_key,&#xA;        full_date,&#xA;        calendar_year,&#xA;        calendar_quarter,&#xA;        month_number,&#xA;        month_name,&#xA;        day_number,&#xA;        day_name&#xA;    )&#xA;    VALUES&#xA;    (&#xA;        -1,&#xA;        '1900-01-01',&#xA;        -1,&#xA;        -1,&#xA;        -1,&#xA;        'Unknown',&#xA;        -1,&#xA;        'Unknown'&#xA;    );&#xA;&#xA;    SET IDENTITY_INSERT gold.dim_date OFF;&#xA;END;" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\gold_dim_payment_type"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Execute SQL Task"
+      DTS:DTSID="{CDDAE348-2937-42F4-96D5-B6F432C54CAC}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="gold_dim_payment_type"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2025; © 2025 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{6D42E3BB-910E-41D2-A5F6-34C104388DE8}"
+          SQLTask:SqlStatementSource="MERGE gold.dim_payment_type AS target&#xA;USING (&#xA;    SELECT DISTINCT&#xA;        LTRIM(RTRIM(payment_type)) AS payment_type&#xA;    FROM silver.order_payments&#xA;    WHERE payment_type IS NOT NULL&#xA;      AND LTRIM(RTRIM(payment_type)) &lt;&gt; ''&#xA;) AS source&#xA;ON target.payment_type = source.payment_type&#xA;&#xA;WHEN NOT MATCHED BY TARGET THEN&#xA;    INSERT (payment_type)&#xA;    VALUES (source.payment_type);" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\gold_dim_seller"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Execute SQL Task"
+      DTS:DTSID="{A7BFCE7D-F0BB-42D4-BAA0-5942A6824EFC}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="gold_dim_seller"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2025; © 2025 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{6D42E3BB-910E-41D2-A5F6-34C104388DE8}"
+          SQLTask:SqlStatementSource="SET NOCOUNT ON;&#xA;SET XACT_ABORT ON;&#xA;&#xA;BEGIN TRY&#xA;    BEGIN TRANSACTION;&#xA;&#xA;    -- 1. MERGE sellers&#xA;&#xA;    MERGE gold.dim_seller AS target&#xA;    USING (&#xA;        SELECT&#xA;            s.seller_id,&#xA;            MIN(LTRIM(RTRIM(s.seller_zip_code_prefix))) AS seller_zip_code_prefix,&#xA;            MIN(s.seller_city) AS seller_city,&#xA;            MIN(s.seller_state) AS seller_state&#xA;        FROM silver.sellers s&#xA;        WHERE s.seller_id IS NOT NULL&#xA;        GROUP BY s.seller_id&#xA;    ) AS source&#xA;    LEFT JOIN gold.dim_geography g&#xA;        ON g.zip_code_prefix = source.seller_zip_code_prefix&#xA;    ON target.seller_id = source.seller_id&#xA;&#xA;    WHEN MATCHED THEN&#xA;        UPDATE SET&#xA;            target.seller_zip_code_prefix = source.seller_zip_code_prefix,&#xA;            target.geography_key = COALESCE(g.geography_key, -1),&#xA;            target.seller_city = source.seller_city,&#xA;            target.seller_state = source.seller_state&#xA;&#xA;    WHEN NOT MATCHED BY TARGET THEN&#xA;        INSERT (&#xA;            seller_id,&#xA;            geography_key,&#xA;            seller_zip_code_prefix,&#xA;            seller_city,&#xA;            seller_state&#xA;        )&#xA;        VALUES (&#xA;            source.seller_id,&#xA;            COALESCE(g.geography_key, -1),&#xA;            source.seller_zip_code_prefix,&#xA;            source.seller_city,&#xA;            source.seller_state&#xA;        );&#xA;&#xA;    -- 2. Insert Unknown seller if missing&#xA;&#xA;    IF NOT EXISTS (&#xA;        SELECT 1&#xA;        FROM gold.dim_seller&#xA;        WHERE seller_key = -1&#xA;    )&#xA;    BEGIN&#xA;        SET IDENTITY_INSERT gold.dim_seller ON;&#xA;&#xA;        INSERT INTO gold.dim_seller (&#xA;            seller_key,&#xA;            seller_id,&#xA;            geography_key,&#xA;            seller_zip_code_prefix,&#xA;            seller_city,&#xA;            seller_state&#xA;        )&#xA;        VALUES (&#xA;            -1,&#xA;            'UNKNOWN',&#xA;            -1,&#xA;            'UNKNO',&#xA;            'UNKNOWN',&#xA;            'UN'&#xA;        );&#xA;&#xA;        SET IDENTITY_INSERT gold.dim_seller OFF;&#xA;    END;&#xA;&#xA;    COMMIT TRANSACTION;&#xA;&#xA;END TRY&#xA;BEGIN CATCH&#xA;&#xA;    IF @@TRANCOUNT &gt; 0&#xA;        ROLLBACK TRANSACTION;&#xA;&#xA;    BEGIN TRY&#xA;        SET IDENTITY_INSERT gold.dim_seller OFF;&#xA;    END TRY&#xA;    BEGIN CATCH&#xA;        -- Cleanup only&#xA;    END CATCH;&#xA;&#xA;    THROW;&#xA;&#xA;END CATCH;" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\Load Dim Date"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Execute SQL Task"
+      DTS:DTSID="{58E92F70-1410-4B82-BB2C-53D113CBFDAE}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Load Dim Date"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2025; © 2025 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{6D42E3BB-910E-41D2-A5F6-34C104388DE8}"
+          SQLTask:SqlStatementSource=";WITH DateCalendar AS&#xA;(&#xA;    SELECT CAST('2016-01-01' AS DATE) AS full_date&#xA;&#xA;    UNION ALL&#xA;&#xA;    SELECT DATEADD(DAY, 1, full_date)&#xA;    FROM DateCalendar&#xA;    WHERE full_date &lt; '2019-12-31'&#xA;)&#xA;INSERT INTO gold.dim_date&#xA;(&#xA;    full_date,&#xA;    calendar_year,&#xA;    calendar_quarter,&#xA;    month_number,&#xA;    month_name,&#xA;    day_number,&#xA;    day_name&#xA;)&#xA;SELECT&#xA;    d.full_date,&#xA;    YEAR(d.full_date),&#xA;    DATEPART(QUARTER, d.full_date),&#xA;    MONTH(d.full_date),&#xA;    DATENAME(MONTH, d.full_date),&#xA;    DAY(d.full_date),&#xA;    DATENAME(WEEKDAY, d.full_date)&#xA;FROM DateCalendar AS d&#xA;WHERE NOT EXISTS&#xA;(&#xA;    SELECT 1&#xA;    FROM gold.dim_date AS existing&#xA;    WHERE existing.full_date = d.full_date&#xA;)&#xA;OPTION (MAXRECURSION 0);" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\load_dim_geography"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Execute SQL Task"
+      DTS:DTSID="{C64F9C1B-D3A4-49B3-8EA6-874E6FBC038B}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="load_dim_geography"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2025; © 2025 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{6D42E3BB-910E-41D2-A5F6-34C104388DE8}"
+          SQLTask:SqlStatementSource="MERGE gold.dim_geography AS target&#xA;USING&#xA;(&#xA;    SELECT&#xA;        LTRIM(RTRIM(zip_code_prefix)) AS zip_code_prefix,&#xA;        UPPER(LTRIM(RTRIM(city))) AS city,&#xA;        UPPER(LTRIM(RTRIM(state))) AS state,&#xA;        CAST(latitude AS DECIMAL(18,8)) AS latitude,&#xA;        CAST(longitude AS DECIMAL(18,8)) AS longitude&#xA;    FROM silver.geolocation&#xA;    WHERE zip_code_prefix IS NOT NULL&#xA;      AND LTRIM(RTRIM(zip_code_prefix)) &lt;&gt; ''&#xA;) AS source&#xA;&#xA;ON target.zip_code_prefix = source.zip_code_prefix&#xA;&#xA;WHEN MATCHED THEN&#xA;    UPDATE SET&#xA;        target.city = source.city,&#xA;        target.state = source.state,&#xA;        target.latitude = source.latitude,&#xA;        target.longitude = source.longitude&#xA;&#xA;WHEN NOT MATCHED BY TARGET THEN&#xA;    INSERT&#xA;    (&#xA;        zip_code_prefix,&#xA;        city,&#xA;        state,&#xA;        latitude,&#xA;        longitude&#xA;    )&#xA;    VALUES&#xA;    (&#xA;        source.zip_code_prefix,&#xA;        source.city,&#xA;        source.state,&#xA;        source.latitude,&#xA;        source.longitude&#xA;    );" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+  </DTS:Executables>
+  <DTS:PrecedenceConstraints>
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Constraint]"
+      DTS:CreationName=""
+      DTS:DTSID="{A26792BD-986B-49A4-B7A4-77E821985986}"
+      DTS:From="Package\01_create_dim_date"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Constraint"
+      DTS:To="Package\Ensure Unknown Date" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Constraint 1]"
+      DTS:CreationName=""
+      DTS:DTSID="{D904A7FE-8BB5-4698-88F3-FEBB7C3BD647}"
+      DTS:From="Package\02_create_dim_geography"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Constraint 1"
+      DTS:To="Package\03_create_dim_customer" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Constraint 10]"
+      DTS:CreationName=""
+      DTS:DTSID="{899F7FC1-701C-4523-8C99-306EDCCC0C3B}"
+      DTS:From="Package\Create_Fact_Reviews"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Constraint 10"
+      DTS:To="Package\load_dim_geography" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Constraint 11]"
+      DTS:CreationName=""
+      DTS:DTSID="{F9277914-66F8-4CE1-B5BC-F696DF88F784}"
+      DTS:From="Package\load_dim_geography"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Constraint 11"
+      DTS:To="Package\Load Dim Date" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Constraint 12]"
+      DTS:CreationName=""
+      DTS:DTSID="{AECAD53E-23E2-4AFA-A1F8-7806037D43DE}"
+      DTS:From="Package\gold_dim_seller"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Constraint 12"
+      DTS:To="Package\dim_customer" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Constraint 13]"
+      DTS:CreationName=""
+      DTS:DTSID="{C400DE7D-CF4E-4A20-B868-8C49E7874639}"
+      DTS:From="Package\dim_order_status"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Constraint 13"
+      DTS:To="Package\dim_product" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Constraint 14]"
+      DTS:CreationName=""
+      DTS:DTSID="{C3C55E99-F976-4591-B8DC-8B9E29D41F45}"
+      DTS:From="Package\Load Dim Date"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Constraint 14"
+      DTS:To="Package\dim_order_status" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Constraint 15]"
+      DTS:CreationName=""
+      DTS:DTSID="{40582671-D98C-41D0-90D3-D1B6224F0794}"
+      DTS:From="Package\Ensure Unknown Date"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Constraint 15"
+      DTS:To="Package\02_create_dim_geography" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Constraint 16]"
+      DTS:CreationName=""
+      DTS:DTSID="{EB3EBFF9-93D0-4C71-9821-2D4F3DB97DFF}"
+      DTS:From="Package\dim_product"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Constraint 16"
+      DTS:To="Package\gold_dim_payment_type" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Constraint 17]"
+      DTS:CreationName=""
+      DTS:DTSID="{5BA992C3-A27C-43B7-95E1-CD39B6A0359C}"
+      DTS:From="Package\gold_dim_payment_type"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Constraint 17"
+      DTS:To="Package\gold_dim_seller" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Constraint 2]"
+      DTS:CreationName=""
+      DTS:DTSID="{AD7F7365-36C1-4CBF-AC99-7C471A3E4B26}"
+      DTS:From="Package\03_create_dim_customer"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Constraint 2"
+      DTS:To="Package\04_create_dim_product" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Constraint 3]"
+      DTS:CreationName=""
+      DTS:DTSID="{8D6B7D07-7940-44ED-801E-EF489758535C}"
+      DTS:From="Package\04_create_dim_product"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Constraint 3"
+      DTS:To="Package\05_create_dim_seller" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Constraint 4]"
+      DTS:CreationName=""
+      DTS:DTSID="{7FD0412A-5E4E-4E2C-9D55-0F42B88CC1FB}"
+      DTS:From="Package\05_create_dim_seller"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Constraint 4"
+      DTS:To="Package\06_create_dim_order_status" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Constraint 5]"
+      DTS:CreationName=""
+      DTS:DTSID="{780B233D-E8F3-40A6-8508-A6FE181078DE}"
+      DTS:From="Package\06_create_dim_order_status"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Constraint 5"
+      DTS:To="Package\07_create_dim_payment_type" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Constraint 6]"
+      DTS:CreationName=""
+      DTS:DTSID="{7E2626E8-0FBA-418D-9027-F296DA3A5A55}"
+      DTS:From="Package\07_create_dim_payment_type"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Constraint 6"
+      DTS:To="Package\Create_Fact_Sales" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Constraint 7]"
+      DTS:CreationName=""
+      DTS:DTSID="{100F2986-9556-4FF8-B7B9-6C4CE309F8CE}"
+      DTS:From="Package\Create_Fact_Sales"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Constraint 7"
+      DTS:To="Package\Alter_Fact_Sales_Add_Shipping_Date" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Constraint 8]"
+      DTS:CreationName=""
+      DTS:DTSID="{576342A9-DB9A-4AB3-8EED-407BA8DE9D00}"
+      DTS:From="Package\Create_Fact_Payments"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Constraint 8"
+      DTS:To="Package\Create_Fact_Reviews" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Constraint 9]"
+      DTS:CreationName=""
+      DTS:DTSID="{5722CF3B-05AB-4FB0-BDBC-4316CF340F2D}"
+      DTS:From="Package\Alter_Fact_Sales_Add_Shipping_Date"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Constraint 9"
+      DTS:To="Package\Create_Fact_Payments" />
+  </DTS:PrecedenceConstraints>
+  <DTS:DesignTimeProperties><![CDATA[<?xml version="1.0"?>
+<!--This CDATA section contains the layout information of the package. The section includes information such as (x,y) coordinates, width, and height.-->
+<!--If you manually edit this section and make a mistake, you can delete it. -->
+<!--The package will still be able to load normally but the previous layout information will be lost and the designer will automatically re-arrange the elements on the design surface.-->
+<Objects
+  Version="8">
+  <!--Each node below will contain properties that do not affect runtime behavior.-->
+  <Package
+    design-time-name="Package">
+    <LayoutInfo>
+      <GraphLayout
+        Capacity="64" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml">
+        <NodeLayout
+          Size="172.8,41.6"
+          Id="Package\01_create_dim_date"
+          TopLeft="151.666658379966,19.0666665340795" />
+        <NodeLayout
+          Size="202.4,41.6"
+          Id="Package\02_create_dim_geography"
+          TopLeft="164.166657696996,194.999998643995" />
+        <NodeLayout
+          Size="196,41.6"
+          Id="Package\03_create_dim_customer"
+          TopLeft="173.333323862818,262.599998173912" />
+        <NodeLayout
+          Size="187.2,41.6"
+          Id="Package\04_create_dim_product"
+          TopLeft="213.333321677314,332.066664852632" />
+        <NodeLayout
+          Size="177.6,41.6"
+          Id="Package\05_create_dim_seller"
+          TopLeft="234.166653872364,427.866664726072" />
+        <NodeLayout
+          Size="210.4,41.6"
+          Id="Package\06_create_dim_order_status"
+          TopLeft="250.833319628405,580.53333089855" />
+        <NodeLayout
+          Size="218.4,41.6"
+          Id="Package\07_create_dim_payment_type"
+          TopLeft="255.833319355217,688.199997378389" />
+        <NodeLayout
+          Size="256,41.6"
+          Id="Package\Alter_Fact_Sales_Add_Shipping_Date"
+          TopLeft="227.499987569949,893.133332001435" />
+        <NodeLayout
+          Size="164.8,41.6"
+          Id="Package\Create_Fact_Payments"
+          TopLeft="293.333317306307,1006.86666329775" />
+        <NodeLayout
+          Size="180.8,41.6"
+          Id="Package\Create_Fact_Reviews"
+          TopLeft="292.499984018505,1094.13333017535" />
+        <NodeLayout
+          Size="167.2,41.6"
+          Id="Package\Create_Fact_Sales"
+          TopLeft="274.999984974663,793.866664111349" />
+        <NodeLayout
+          Size="144,41.6"
+          Id="Package\dim_customer"
+          TopLeft="339.99998142322,1880.99999759535" />
+        <NodeLayout
+          Size="158.4,41.6"
+          Id="Package\dim_order_status"
+          TopLeft="310.83331635015,1451.06666704033" />
+        <NodeLayout
+          Size="136,41.6"
+          Id="Package\dim_product"
+          TopLeft="319.166649228169,1545.73333418912" />
+        <NodeLayout
+          Size="164.8,41.6"
+          Id="Package\Ensure Unknown Date"
+          TopLeft="177.499990301828,108.199999331037" />
+        <NodeLayout
+          Size="192,41.6"
+          Id="Package\gold_dim_payment_type"
+          TopLeft="309.166649774546,1649.99999895135" />
+        <NodeLayout
+          Size="164.8,41.6"
+          Id="Package\gold_dim_seller"
+          TopLeft="326.666648818388,1754.53333209183" />
+        <NodeLayout
+          Size="147.2,41.6"
+          Id="Package\Load Dim Date"
+          TopLeft="311.666649637952,1341.0666653408" />
+        <NodeLayout
+          Size="175.2,41.6"
+          Id="Package\load_dim_geography"
+          TopLeft="311.666649637952,1234.13333270656" />
+        <EdgeLayout
+          Id="Package.PrecedenceConstraints[Constraint]"
+          TopLeft="238.066658379966,60.6666665340795">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="21.8333319218621,47.5333327969578"
+              Start="0,0"
+              End="21.8333319218621,40.0333327969578">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="0,19.7666663984789" />
+                  <mssgle:CubicBezierSegment
+                    Point1="0,19.7666663984789"
+                    Point2="0,23.7666663984789"
+                    Point3="4,23.7666663984789" />
+                  <mssgle:LineSegment
+                    End="17.8333319218621,23.7666663984789" />
+                  <mssgle:CubicBezierSegment
+                    Point1="17.8333319218621,23.7666663984789"
+                    Point2="21.8333319218621,23.7666663984789"
+                    Point3="21.8333319218621,27.7666663984789" />
+                  <mssgle:LineSegment
+                    End="21.8333319218621,40.0333327969578" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+        <EdgeLayout
+          Id="Package.PrecedenceConstraints[Constraint 1]"
+          TopLeft="268.349990779907,236.599998643995">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="0,25.9999995299173"
+              Start="0,0"
+              End="0,18.4999995299173">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="0,18.4999995299173" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+        <EdgeLayout
+          Id="Package.PrecedenceConstraints[Constraint 10]"
+          TopLeft="382.899984018505,1135.73333017535">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="16.3666656194467,98.4000025312123"
+              Start="0,0"
+              End="16.3666656194467,90.9000025312123">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="0,45.2000012656061" />
+                  <mssgle:CubicBezierSegment
+                    Point1="0,45.2000012656061"
+                    Point2="0,49.2000012656061"
+                    Point3="4,49.2000012656061" />
+                  <mssgle:LineSegment
+                    End="12.3666656194467,49.2000012656061" />
+                  <mssgle:CubicBezierSegment
+                    Point1="12.3666656194467,49.2000012656061"
+                    Point2="16.3666656194467,49.2000012656061"
+                    Point3="16.3666656194467,53.2000012656061" />
+                  <mssgle:LineSegment
+                    End="16.3666656194467,90.9000025312123" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+        <EdgeLayout
+          Id="Package.PrecedenceConstraints[Constraint 11]"
+          TopLeft="399.266649637952,1275.73333270656">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="-14,65.3333326342354"
+              Start="0,0"
+              End="-14,57.8333326342354">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="0,28.6666663171177" />
+                  <mssgle:CubicBezierSegment
+                    Point1="0,28.6666663171177"
+                    Point2="0,32.6666663171177"
+                    Point3="-4,32.6666663171177" />
+                  <mssgle:LineSegment
+                    End="-10,32.6666663171177" />
+                  <mssgle:CubicBezierSegment
+                    Point1="-10,32.6666663171177"
+                    Point2="-14,32.6666663171177"
+                    Point3="-14,36.6666663171177" />
+                  <mssgle:LineSegment
+                    End="-14,57.8333326342354" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+        <EdgeLayout
+          Id="Package.PrecedenceConstraints[Constraint 12]"
+          TopLeft="410.533315120804,1796.13333209183">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="0,84.8666655035204"
+              Start="0,0"
+              End="0,77.3666655035204">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="0,77.3666655035204" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+        <EdgeLayout
+          Id="Package.PrecedenceConstraints[Constraint 13]"
+          TopLeft="388.59998278916,1492.66666704032">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="0,53.066667148795"
+              Start="0,0"
+              End="0,45.566667148795">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="0,45.566667148795" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+        <EdgeLayout
+          Id="Package.PrecedenceConstraints[Constraint 14]"
+          TopLeft="387.649982994051,1382.6666653408">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="0,68.4000016995299"
+              Start="0,0"
+              End="0,60.9000016995299">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="0,60.9000016995299" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+        <EdgeLayout
+          Id="Package.PrecedenceConstraints[Constraint 15]"
+          TopLeft="262.633323999412,149.799999331037">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="0,45.1999993129575"
+              Start="0,0"
+              End="0,37.6999993129575">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="0,37.6999993129575" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+        <EdgeLayout
+          Id="Package.PrecedenceConstraints[Constraint 16]"
+          TopLeft="387.166649228169,1587.33333418912">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="18.0000005463763,62.6666647622314"
+              Start="0,0"
+              End="18.0000005463763,55.1666647622314">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="0,27.3333323811157" />
+                  <mssgle:CubicBezierSegment
+                    Point1="0,27.3333323811157"
+                    Point2="0,31.3333323811157"
+                    Point3="4,31.3333323811157" />
+                  <mssgle:LineSegment
+                    End="14.0000005463763,31.3333323811157" />
+                  <mssgle:CubicBezierSegment
+                    Point1="14.0000005463763,31.3333323811157"
+                    Point2="18.0000005463763,31.3333323811157"
+                    Point3="18.0000005463763,35.3333323811157" />
+                  <mssgle:LineSegment
+                    End="18.0000005463763,55.1666647622314" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+        <EdgeLayout
+          Id="Package.PrecedenceConstraints[Constraint 17]"
+          TopLeft="407.116649296467,1691.59999895135">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="0,62.93333314048"
+              Start="0,0"
+              End="0,55.43333314048">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="0,55.43333314048" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+        <EdgeLayout
+          Id="Package.PrecedenceConstraints[Constraint 2]"
+          TopLeft="271.333323862818,304.199998173912">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="35.599997814496,27.86666667872"
+              Start="0,0"
+              End="35.599997814496,20.36666667872">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="0,9.93333333935999" />
+                  <mssgle:CubicBezierSegment
+                    Point1="0,9.93333333935999"
+                    Point2="0,13.93333333936"
+                    Point3="4,13.93333333936" />
+                  <mssgle:LineSegment
+                    End="31.599997814496,13.93333333936" />
+                  <mssgle:CubicBezierSegment
+                    Point1="31.599997814496,13.93333333936"
+                    Point2="35.599997814496,13.93333333936"
+                    Point3="35.599997814496,17.93333333936" />
+                  <mssgle:LineSegment
+                    End="35.599997814496,20.36666667872" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+        <EdgeLayout
+          Id="Package.PrecedenceConstraints[Constraint 3]"
+          TopLeft="306.933321677314,373.666664852632">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="16.03333219505,54.1999998734399"
+              Start="0,0"
+              End="16.03333219505,46.6999998734399">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="0,23.09999993672" />
+                  <mssgle:CubicBezierSegment
+                    Point1="0,23.09999993672"
+                    Point2="0,27.09999993672"
+                    Point3="4,27.09999993672" />
+                  <mssgle:LineSegment
+                    End="12.03333219505,27.09999993672" />
+                  <mssgle:CubicBezierSegment
+                    Point1="12.03333219505,27.09999993672"
+                    Point2="16.03333219505,27.09999993672"
+                    Point3="16.03333219505,31.09999993672" />
+                  <mssgle:LineSegment
+                    End="16.03333219505,46.6999998734399" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+        <EdgeLayout
+          Id="Package.PrecedenceConstraints[Constraint 4]"
+          TopLeft="322.966653872364,469.466664726072">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="33.0666657560411,111.066666172478"
+              Start="0,0"
+              End="33.0666657560411,103.566666172478">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="0,51.533333086239" />
+                  <mssgle:CubicBezierSegment
+                    Point1="0,51.533333086239"
+                    Point2="0,55.533333086239"
+                    Point3="4,55.533333086239" />
+                  <mssgle:LineSegment
+                    End="29.0666657560411,55.533333086239" />
+                  <mssgle:CubicBezierSegment
+                    Point1="29.0666657560411,55.533333086239"
+                    Point2="33.0666657560411,55.533333086239"
+                    Point3="33.0666657560411,59.533333086239" />
+                  <mssgle:LineSegment
+                    End="33.0666657560411,103.566666172478" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+        <EdgeLayout
+          Id="Package.PrecedenceConstraints[Constraint 5]"
+          TopLeft="356.033319628405,622.13333089855">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="8.99999972681195,66.0666664798393"
+              Start="0,0"
+              End="8.99999972681195,58.5666664798393">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="0,29.0333332399197" />
+                  <mssgle:CubicBezierSegment
+                    Point1="0,29.0333332399197"
+                    Point2="0,33.0333332399197"
+                    Point3="4,33.0333332399197" />
+                  <mssgle:LineSegment
+                    End="4.99999972681195,33.0333332399197" />
+                  <mssgle:CubicBezierSegment
+                    Point1="4.99999972681195,33.0333332399197"
+                    Point2="8.99999972681195,33.0333332399197"
+                    Point3="8.99999972681195,37.0333332399197" />
+                  <mssgle:LineSegment
+                    End="8.99999972681195,58.5666664798393" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+        <EdgeLayout
+          Id="Package.PrecedenceConstraints[Constraint 6]"
+          TopLeft="361.81665216494,729.799997378389">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="0,64.0666667329599"
+              Start="0,0"
+              End="0,56.5666667329599">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="0,56.5666667329599" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+        <EdgeLayout
+          Id="Package.PrecedenceConstraints[Constraint 7]"
+          TopLeft="357.049986272306,835.466664111349">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="0,57.6666678900857"
+              Start="0,0"
+              End="0,50.1666678900857">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="0,50.1666678900857" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+        <EdgeLayout
+          Id="Package.PrecedenceConstraints[Constraint 8]"
+          TopLeft="379.316650662406,1048.46666329775">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="0,45.6666668776011"
+              Start="0,0"
+              End="0,38.1666668776011">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="0,38.1666668776011" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+        <EdgeLayout
+          Id="Package.PrecedenceConstraints[Constraint 9]"
+          TopLeft="355.499987569949,934.733332001435">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="20.2333297363582,72.1333312963106"
+              Start="0,0"
+              End="20.2333297363582,64.6333312963106">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="0,32.0666656481553" />
+                  <mssgle:CubicBezierSegment
+                    Point1="0,32.0666656481553"
+                    Point2="0,36.0666656481553"
+                    Point3="4,36.0666656481553" />
+                  <mssgle:LineSegment
+                    End="16.2333297363582,36.0666656481553" />
+                  <mssgle:CubicBezierSegment
+                    Point1="16.2333297363582,36.0666656481553"
+                    Point2="20.2333297363582,36.0666656481553"
+                    Point3="20.2333297363582,40.0666656481553" />
+                  <mssgle:LineSegment
+                    End="20.2333297363582,64.6333312963106" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+      </GraphLayout>
+    </LayoutInfo>
+  </Package>
+</Objects>]]></DTS:DesignTimeProperties>
+</DTS:Executable>

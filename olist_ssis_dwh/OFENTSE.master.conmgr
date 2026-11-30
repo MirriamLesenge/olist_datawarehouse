@@ -1,0 +1,12 @@
+﻿<?xml version="1.0"?>
+<DTS:ConnectionManager xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:ObjectName="OFENTSE.master"
+  DTS:DTSID="{03C4BDF4-7221-4015-A9F4-2A496001CDC0}"
+  DTS:CreationName="OLEDB">
+  <DTS:ObjectData>
+    <DTS:ConnectionManager
+      DTS:ConnectRetryCount="1"
+      DTS:ConnectRetryInterval="5"
+      DTS:ConnectionString="Data Source=OFENTSE;Initial Catalog=master;Provider=SQLOLEDB.1;Integrated Security=SSPI;Application Name=SSIS-olist_ssis_dwh-{03C4BDF4-7221-4015-A9F4-2A496001CDC0}OFENTSE.master;Auto Translate=False;" />
+  </DTS:ObjectData>
+</DTS:ConnectionManager>
