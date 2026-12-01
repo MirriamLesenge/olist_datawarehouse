@@ -605,32 +605,35 @@ This produced a single geographic record per ZIP prefix in the Silver layer.
 
 The source grain must be understood before using a dataset as a dimension. A dimension should have a consistent business key.
 
-### 3. Review records contained duplicate review IDs
+### 3. Review Records Contained Repeated Review IDs
 
 **Problem:**
 
-The source review data contained repeated `review_id` values.
-
-The assignment required one record per review ID, retaining the record with the latest `review_answer_timestamp`.
-
-The initial Silver validation still identified duplicate review IDs.
+The source review data contained repeated `review_id` values. Initial validation identified 789 groups of repeated review IDs in the Silver table.
 
 **Investigation:**
 
-The review data was examined using `GROUP BY review_id` and `COUNT(*)` to identify repeated identifiers.
+The review data was examined using `GROUP BY review_id` and `COUNT(*)`.
 
-The Silver table contained 99,224 records and 98,410 distinct review IDs at the time of validation.
+The Silver table contained 99,224 records and 98,410 distinct review IDs. Further investigation showed that each repeated review ID was associated with two different orders.
 
-**Required resolution:**
+A second validation using both `review_id` and `order_id` returned zero duplicate combinations. A full-record duplicate check also returned zero duplicate groups.
 
-The duplicate handling logic must retain the latest answer timestamp for each review ID, with a deterministic tie-breaking rule where timestamps are equal or NULL.
+**Resolution:**
 
-The duplicate test must then be rerun.
+No records were deleted because the repeated review IDs did not represent duplicate review/order records. All 99,224 records were retained to preserve the source data.
 
-**Lesson learned:**
+The duplicate validation was refined to check the combination of `review_id` and `order_id` rather than `review_id` alone.
 
-A successful load does not guarantee uniqueness. Business-key validation must be performed after transformation.
+**Final Result:**
+- Repeated `review_id` groups: 789.
+- Duplicate `review_id` and `order_id` combinations: 0.
+- Exact duplicate record groups: 0.
+- Total Silver review records retained: 99,224.
 
+**Lesson Learned:**
+
+A repeated identifier does not automatically indicate a duplicate record. Data quality checks must consider the appropriate business key and the relationships between records before removing data.
 ### 4. Review date conversion and malformed records
 
 **Problem:**

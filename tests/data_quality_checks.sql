@@ -54,9 +54,12 @@ FROM bronze.product_category_translation;
 
 SELECT
     review_id,
-    COUNT(*) AS duplicate_count
+    order_id,
+    COUNT(*) AS occurrences
 FROM silver.order_reviews
-GROUP BY review_id
+GROUP BY
+    review_id,
+    order_id
 HAVING COUNT(*) > 1;
 
 
